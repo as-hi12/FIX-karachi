@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Karachi Fix</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+<style>
+  :root {
+    --sea-deep: #0E4C4C;
+    --sea: #146B6B;
+    --sea-bright: #1F8A8A;
+    --sand: #F6F2E9;
+    --sand-card: #FFFFFF;
+    --ink: #16241F;
+    --ink-soft: #4A5B54;
+    --line: #E1DACB;
+    --sunset: #E0663B;
+    --sunset-soft: #F6D9C9;
+    --amber: #D99A34;
+    --leaf: #3C8D6E;
+    --danger: #C64534;
+    --radius-card: 18px;
+    --radius-pill: 999px;
+    box-sizing: border-box;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  html { scroll-padding-top: env(safe-area-inset-top, 0px); height: 100%; }
+  *, *::before, *::after { box-sizing: inherit; }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --sea-deep: #0A3535; --sea: #0F4C4C; --sea-bright: #2AA5A5;
+      --sand: #10201C; --sand-card: #16251F; --ink: #EDF3EF; --ink-soft: #A8BAB2;
+      --line: #24352E; --sunset-soft: #3A2A22;
+    }
+  }
+  :root[data-theme="dark"] {
+    --sea-deep: #0A3535; --sea: #0F4C4C; --sea-bright: #2AA5A5;
+    --sand: #10201C; --sand-card: #16251F; --ink: #EDF3EF; --ink-soft: #A8BAB2;
+    --line: #24352E; --sunset-soft: #3A2A22;
+  }
+
+  html, body { height: 100%; }
+  body {
+    margin: 0; background: var(--sand); color: var(--ink);
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3, .display { font-family: 'Manrope', system-ui, sans-serif; letter-spacing: -0.01em; }
+
+  a { color: inherit; }
+  button { font-family: inherit; cursor: pointer; }
+
+  .container { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+
+  /* ---------- Icons ---------- */
+  .ico { display: inline-block; vertical-align: -0.2em; flex: none; }
+  .ico-tile {
+    width: 42px; height: 42px; border-radius: 12px; flex: none;
+    display: grid; place-items: center;
+    background: var(--sunset-soft); color: var(--sunset);
+  }
+  .ico-tile.teal { background: rgba(31,138,138,.14); color: var(--sea-bright); }
+  .ico-tile.sm { width: 34px; height: 34px; border-radius: 10px; }
+  .title-row { display: flex; align-items: center; gap: 8px; }
+  .title-row .ico { color: var(--sea-bright); }
+  .stats-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  @media (max-width: 760px) { .stats-4 { grid-template-columns: repeat(2, 1fr); } }
+
+  /* ---------- Top nav ---------- */
+  header.topnav {
+    position: sticky; top: 0; z-index: 40;
+    padding-top: env(safe-area-inset-top, 0px);
+    background: var(--sea-deep); color: #fff;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+  .topnav-inner { display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; max-width: 1040px; margin: 0 auto; gap: 12px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 18px; }
+  .brand-mark { width: 30px; height: 30px; flex: none; }
+  nav.links { display: flex; gap: 4px; flex-wrap: wrap; }
+  nav.links a {
+    text-decoration: none; font-size: 13.5px; font-weight: 600; color: rgba(255,255,255,0.72);
+    padding: 8px 12px; border-radius: var(--radius-pill); transition: background .15s, color .15s;
+  }
+  nav.links a.active, nav.links a:hover { color: #fff; background: rgba(255,255,255,0.14); }
+
+  /* ---------- Generic ---------- */
+  .card {
+    background: var(--sand-card); border: 1px solid var(--line); border-radius: var(--radius-card);
+    padding: 20px;
+  }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; border-radius: var(--radius-pill);
+    font-size: 12.5px; font-weight: 600; border: 1px solid transparent;
+  }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 12px 20px; border-radius: 12px; font-weight: 700; font-size: 14.5px;
+    border: none; transition: transform .1s, filter .15s; text-decoration: none;
+  }
+  .btn:active { transform: translateY(1px); }
+  .btn-primary { background: var(--sunset); color: #fff; }
+  .btn-primary:hover { filter: brightness(1.06); }
+  .btn-outline { background: transparent; border: 1.5px solid var(--sea); color: var(--sea); }
+  .btn-ghost { background: var(--line); color: var(--ink); }
+  .btn-sm { padding: 8px 13px; font-size: 13px; border-radius: 9px; }
+  label.field-label { display:block; font-size: 13px; font-weight: 700; margin: 0 0 6px; color: var(--ink-soft); }
+  input, select, textarea {
+    width: 100%; padding: 11px 13px; border-radius: 10px; border: 1.5px solid var(--line);
+    background: var(--sand-card); color: var(--ink); font-size: 14.5px; font-family: inherit;
+  }
+  input:focus, select:focus, textarea:focus { outline: 2px solid var(--sea-bright); outline-offset: 1px; }
+  textarea { resize: vertical; min-height: 90px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 640px) { .grid-2 { grid-template-columns: 1fr; } }
+  .muted { color: var(--ink-soft); }
+  .section { padding: 44px 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); }
+  th { color: var(--ink-soft); font-weight: 700; font-size: 12px; text-transform: none; }
+  .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .badge-sev-high { background: #FBE4DD; color: var(--danger); }
+  .badge-sev-medium { background: #FBEBD2; color: #8A5E14; }
+  .badge-sev-low { background: #DCEFE3; color: #256B4C; }
+  .stat-num { font-family: 'Manrope'; font-weight: 800; font-size: 32px; line-height: 1; }
+  .zone-chip { border: 1px solid var(--line); border-radius: var(--radius-pill); padding: 6px 12px; font-size: 12.5px; font-weight: 600; background: var(--sand-card); }
+  .empty-state { text-align: center; padding: 40px 16px; color: var(--ink-soft); }
+  ::-webkit-scrollbar { height: 8px; width: 8px; }
+  ::-webkit-scrollbar-thumb { background: var(--line); border-radius: 8px; }
+
+  /* map */
+  .map-wrap { position: relative; background: linear-gradient(160deg, #DCEFEA, #C9E4DC); border-radius: var(--radius-card); overflow: hidden; border: 1px solid var(--line);}
+  :root[data-theme="dark"] .map-wrap { background: linear-gradient(160deg, #123030, #0d2424); }
+  .map-pin { cursor: pointer; transition: r .15s; }
+  .map-pin:hover { filter: brightness(1.15); }
+  .legend-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: 6px; }
+
+  /* toast */
+  #toast { position: fixed; bottom: calc(20px + env(safe-area-inset-bottom,0px)); left: 50%; transform: translateX(-50%);
+    background: var(--ink); color: var(--sand); padding: 12px 18px; border-radius: 12px; font-size: 14px; font-weight: 600;
+    opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s; z-index: 100; max-width: 90vw; text-align:center; }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(-6px); }
+
+  .hero-wave { position: absolute; inset: 0; z-index: 0; opacity: .5; }
+  .status-track { display:flex; gap:4px; align-items:center; flex-wrap: wrap; }
+  .status-step { font-size: 11px; padding: 3px 8px; border-radius: var(--radius-pill); background: var(--line); color: var(--ink-soft); font-weight:700; }
+  .status-step.done { background: var(--sea); color: #fff; }
+  .status-step.current { background: var(--sunset); color: #fff; }
+
+  .upload-box { border: 1.5px dashed var(--line); border-radius: 14px; padding: 18px; text-align: center; cursor: pointer; }
+  .upload-box:hover { border-color: var(--sea-bright); }
+  .upload-box .ico { color: var(--sea-bright); margin-bottom: 6px; }
+  .thumb { max-width: 100%; max-height: 160px; border-radius: 10px; display:block; margin: 10px auto 0; }
+</style>
+</head>
+<body>
+<div id="toast"></div>
+<header class="topnav">
+  <div class="topnav-inner">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="20" cy="20" r="19" fill="#1F8A8A" stroke="#E0663B" stroke-width="2"/>
+        <path d="M8 26c3-6 6-6 9 0s6 6 9 0 6-6 6-6" stroke="#F6F2E9" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+        <circle cx="20" cy="13" r="3" fill="#E0663B"/>
+      </svg>
+      <span>Karachi Fix</span>
+    </div>
+    <nav class="links" id="navlinks">
+      <a href="#/" data-route="/">Home</a>
+      <a href="#/report" data-route="/report">Report</a>
+      <a href="#/map" data-route="/map">Map</a>
+      <a href="#/dashboard" data-route="/dashboard">Dashboard</a>
+      <a href="#/admin" data-route="/admin">Admin</a>
+    </nav>
+  </div>
+</header>
+<main id="app"></main>
+
+<script>
+/* ============================= ICONS (inline SVG, Lucide-style, no external requests) ============================= */
+const ICON_PATHS = {
+  trash:     '<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/>',
+  road:      '<path d="M4 19 8 5"/><path d="m16 5 4 14"/><path d="M12 6v2"/><path d="M12 12v2"/><path d="M12 18v2"/>',
+  bulb:      '<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/>',
+  droplet:   '<path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/>',
+  waves:     '<path d="M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/>',
+  signal:    '<rect x="8" y="2" width="8" height="20" rx="2"/><circle cx="12" cy="7" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="12" cy="17" r="1.3"/>',
+  alert:     '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+  alertCircle:'<circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/>',
+  pin:       '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
+  map:       '<polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" x2="9" y1="3" y2="18"/><line x1="15" x2="15" y1="6" y2="21"/>',
+  camera:    '<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/>',
+  sparkles:  '<path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3z"/>',
+  send:      '<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>',
+  megaphone: '<path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>',
+  repeat:    '<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',
+  check:     '<path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m9 11 3 3L22 4"/>',
+  layers:    '<path d="m12 2 10 5-10 5L2 7z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/>',
+  chart:     '<line x1="12" x2="12" y1="20" y2="10"/><line x1="18" x2="18" y1="20" y2="4"/><line x1="6" x2="6" y1="20" y2="16"/>',
+  users:     '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+  calendar:  '<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/>',
+  reset:     '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
+};
+function icon(name, size = 18, extra = '') {
+  const p = ICON_PATHS[name] || ICON_PATHS.alert;
+  return `<svg class="ico" ${extra} width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+}
+function iconTile(name, opts = {}) {
+  return `<span class="ico-tile ${opts.teal ? 'teal' : ''} ${opts.sm ? 'sm' : ''}">${icon(name, opts.sm ? 17 : 20)}</span>`;
+}
+
+/* ============================= DATA / CONSTANTS ============================= */
+const CATEGORIES = {
+  garbage:        { label: 'Garbage & Waste',       icon: 'trash' },
+  pothole:        { label: 'Pothole / Road Damage', icon: 'road' },
+  streetlight:    { label: 'Streetlight',           icon: 'bulb' },
+  water_leak:     { label: 'Water Leakage',         icon: 'droplet' },
+  flooding:       { label: 'Flooding',              icon: 'waves' },
+  traffic_signal: { label: 'Traffic Signal',        icon: 'signal' },
+  other:          { label: 'Other',                 icon: 'alert' },
+};
+const catIcon = (cat, size = 18) => icon((CATEGORIES[cat] || CATEGORIES.other).icon, size);
+
+const ZONES = [
+  { id: 'clifton',      label: 'Clifton',          x: 235, y: 430 },
+  { id: 'dha',          label: 'DHA',              x: 305, y: 435 },
+  { id: 'saddar',       label: 'Saddar',           x: 205, y: 345 },
+  { id: 'lyari',        label: 'Lyari',             x: 150, y: 330 },
+  { id: 'orangi',       label: 'Orangi Town',      x: 75,  y: 235 },
+  { id: 'north_naz',    label: 'North Nazimabad',  x: 205, y: 200 },
+  { id: 'nazimabad',    label: 'Nazimabad',        x: 188, y: 250 },
+  { id: 'gulshan',      label: 'Gulshan-e-Iqbal',  x: 280, y: 270 },
+  { id: 'johar',        label: 'Gulistan-e-Johar', x: 322, y: 228 },
+  { id: 'korangi',      label: 'Korangi',          x: 330, y: 398 },
+  { id: 'malir',        label: 'Malir',            x: 372, y: 328 },
+  { id: 'landhi',       label: 'Landhi',           x: 350, y: 440 },
+];
+const zoneById = id => ZONES.find(z => z.id === id);
+
+const SEVERITY_META = {
+  high:   { label: 'High',   color: '#C64534', order: 3 },
+  medium: { label: 'Medium', color: '#D99A34', order: 2 },
+  low:    { label: 'Low',    color: '#3C8D6E', order: 1 },
+};
+
+const STATUS_FLOW = ['Reported', 'Verified', 'In Progress', 'Resolved'];
+
+/* ============================= CLASSIFIER (prototype "AI") ============================= */
+const CATEGORY_KEYWORDS = {
+  streetlight:    ['street light','streetlight','lamp','bulb','dark at night','no light','pole light','light is off','light has been off','light is broken','flickering light','dark road','not lit'],
+  garbage:        ['garbage','trash','waste','rubbish','dump','litter','heap of garbage','garbage pile'],
+  pothole:        ['pothole','road damage','broken road','crack in the road','cracked road','damaged road','sinkhole','road caved'],
+  water_leak:     ['water leak','pipe burst','leakage','sewage','sewerage','pipeline','burst pipe','leaking pipe','contaminated water'],
+  flooding:       ['flood','flooded','waterlogged','rain water','stagnant water','water logging','submerged','standing water'],
+  traffic_signal: ['traffic signal','traffic light','signal not working','signal is broken','signal down','intersection','signal malfunction'],
+};
+const URGENCY_WORDS = ['week','weeks','month','months','days','every day','danger','dangerous','accident','huge','severe','overflowing','worst','always','still not fixed','never fixed','urgent','years'];
+
+function classifyText(raw) {
+  const text = (raw || '').toLowerCase();
+  let best = { category: 'other', hits: 0 };
+  for (const [cat, kws] of Object.entries(CATEGORY_KEYWORDS)) {
+    const hits = kws.reduce((n, k) => n + (text.includes(k) ? 1 : 0), 0);
+    if (hits > best.hits) best = { category: cat, hits };
+  }
+  const urgencyHits = URGENCY_WORDS.reduce((n, w) => n + (text.includes(w) ? 1 : 0), 0);
+  let severity = 'low';
+  if (urgencyHits >= 2 || text.length > 160) severity = 'high';
+  else if (urgencyHits >= 1 || best.hits >= 1) severity = 'medium';
+  const confidence = Math.min(0.55 + best.hits * 0.15 + urgencyHits * 0.05, 0.97);
+  return { category: best.category, severity, confidence };
+}
+
+function analyzeImageColor(dataUrl) {
+  return new Promise(resolve => {
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const c = document.createElement('canvas');
+        c.width = 24; c.height = 24;
+        const ctx = c.getContext('2d');
+        ctx.drawImage(img, 0, 0, 24, 24);
+        const d = ctx.getImageData(0, 0, 24, 24).data;
+        let r=0,g=0,b=0,n=0;
+        for (let i=0;i<d.length;i+=4){ r+=d[i]; g+=d[i+1]; b+=d[i+2]; n++; }
+        r/=n; g/=n; b/=n;
+        const brightness = (r+g+b)/3;
+        let category = 'other';
+        if (brightness < 60) category = 'streetlight';
+        else if (b > r && b > g) category = 'water_leak';
+        else if (g > r && g > b + 10) category = 'garbage';
+        else if (Math.abs(r-g) < 18 && Math.abs(g-b) < 18 && brightness > 90 && brightness < 190) category = 'pothole';
+        else if (r > g && r > b) category = 'garbage';
+        resolve({ category, brightness: Math.round(brightness) });
+      } catch (e) { resolve(null); }
+    };
+    img.onerror = () => resolve(null);
+    img.src = dataUrl;
+  });
+}
+
+function resizeImageFile(file, maxW = 320) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = e => {
+      const img = new Image();
+      img.onload = () => {
+        const scale = Math.min(1, maxW / img.width);
+        const c = document.createElement('canvas');
+        c.width = img.width * scale; c.height = img.height * scale;
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        resolve(c.toDataURL('image/jpeg', 0.72));
+      };
+      img.onerror = reject;
+      img.src = e.target.result;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+/* ============================= STORAGE LAYER ============================= */
+/* Swap the internals of this object for Supabase/REST calls later; the UI never touches localStorage directly. */
+const AppStorage = (() => {
+  const REPORTS_KEY = 'kf_reports_v1';
+  const STATUS_KEY = 'kf_status_v1';
+
+  function loadReports() {
+    try { return JSON.parse(localStorage.getItem(REPORTS_KEY)) || []; }
+    catch (e) { return []; }
+  }
+  function saveReports(list) {
+    try { localStorage.setItem(REPORTS_KEY, JSON.stringify(list)); } catch (e) {}
+  }
+  function loadStatuses() {
+    try { return JSON.parse(localStorage.getItem(STATUS_KEY)) || {}; }
+    catch (e) { return {}; }
+  }
+  function saveStatuses(map) {
+    try { localStorage.setItem(STATUS_KEY, JSON.stringify(map)); } catch (e) {}
+  }
+  function seedIfEmpty() {
+    if (loadReports().length) return;
+    saveReports(SEED_REPORTS.map((r, i) => ({ ...classifyText(r.description), id: 'seed_' + i, description: r.description, zone: r.zone, image: null, isConfirmation: false, timestamp: Date.now() - r.daysAgo * 86400000 })));
+  }
+  return {
+    getReports: loadReports,
+    addReport(report) {
+      const list = loadReports();
+      list.push(report);
+      saveReports(list);
+    },
+    getStatuses: loadStatuses,
+    setStatus(groupId, status) {
+      const map = loadStatuses();
+      map[groupId] = status;
+      saveStatuses(map);
+    },
+    seedIfEmpty,
+    resetAll() {
+      localStorage.removeItem(REPORTS_KEY);
+      localStorage.removeItem(STATUS_KEY);
+      seedIfEmpty();
+    }
+  };
+})();
+
+const SEED_REPORTS = [
+  { zone:'north_naz', daysAgo: 6, description: "Streetlight is broken near the main road, this side is very dark at night." },
+  { zone:'north_naz', daysAgo: 5, description: "Same streetlight has been off for 3 days now, please fix it." },
+  { zone:'north_naz', daysAgo: 4, description: "It's very dark here at night because the pole light is not lit." },
+  { zone:'north_naz', daysAgo: 3, description: "Streetlight still not fixed, feels unsafe walking here after evening." },
+  { zone:'north_naz', daysAgo: 2, description: "The lamp on this street has been dark for almost a week." },
+  { zone:'north_naz', daysAgo: 1, description: "No light on this pole, it's dangerous for pedestrians at night." },
+  { zone:'saddar', daysAgo: 9, description: "There is a huge amount of garbage on the road and it has been there for a week." },
+  { zone:'saddar', daysAgo: 7, description: "Garbage pile near the market is overflowing, smells very bad." },
+  { zone:'saddar', daysAgo: 3, description: "Trash has not been collected here in days, waste is spreading onto the street." },
+  { zone:'gulshan', daysAgo: 12, description: "Big pothole on the main road, cars are swerving to avoid it, quite dangerous." },
+  { zone:'gulshan', daysAgo: 8, description: "Road damage got worse after the rain, crack in the road is now much bigger." },
+  { zone:'gulshan', daysAgo: 2, description: "Same pothole near the signal has still not been fixed, almost caused an accident." },
+  { zone:'dha', daysAgo: 4, description: "Water leak from an underground pipe is flooding part of the street." },
+  { zone:'dha', daysAgo: 2, description: "Pipe burst near the corner, water leakage has been going on for two days." },
+  { zone:'korangi', daysAgo: 15, description: "This street floods every time it rains, water logging takes days to clear." },
+  { zone:'korangi', daysAgo: 10, description: "Standing water on the road again, waterlogged area near the intersection." },
+  { zone:'korangi', daysAgo: 5, description: "Flooded street after last night's rain, water has not gone down yet." },
+  { zone:'johar', daysAgo: 6, description: "Traffic signal at this intersection is not working, causing a lot of confusion." },
+  { zone:'johar', daysAgo: 1, description: "Traffic light still broken, near miss accidents happening every day now." },
+  { zone:'lyari', daysAgo: 20, description: "Sewage water is leaking onto the street, has been like this for weeks." },
+  { zone:'orangi', daysAgo: 3, description: "Garbage dump near the corner shop has been growing for days, needs urgent pickup." },
+  { zone:'nazimabad', daysAgo: 2, description: "Small pothole near the school gate, not too severe yet but should be checked." },
+  { zone:'malir', daysAgo: 1, description: "Streetlight flickering on and off near the bus stop." },
+  { zone:'clifton', daysAgo: 4, description: "Litter accumulating along the beach road, waste bins seem to be missing." },
+];
+
+/* ============================= GROUPING + PRIORITY ============================= */
+function computeGroups() {
+  const reports = AppStorage.getReports();
+  const statuses = AppStorage.getStatuses();
+  const map = new Map();
+  for (const r of reports) {
+    const key = r.category + '__' + r.zone;
+    if (!map.has(key)) map.set(key, []);
+    map.get(key).push(r);
+  }
+  const groups = [];
+  for (const [groupId, list] of map.entries()) {
+    list.sort((a,b) => a.timestamp - b.timestamp);
+    const first = list[0];
+    const maxSeverity = list.reduce((acc, r) => SEVERITY_META[r.severity].order > SEVERITY_META[acc].order ? r.severity : acc, 'low');
+    const confirmations = list.filter(r => r.isConfirmation).length;
+    const durationDays = Math.max(0, Math.round((Date.now() - first.timestamp) / 86400000));
+    const reportCount = list.length;
+    const sevScore = SEVERITY_META[maxSeverity].order * 10;
+    const countScore = Math.min(reportCount, 10) * 7;
+    const durationScore = Math.min(durationDays, 30) * 1;
+    const confirmScore = Math.min(confirmations, 15) * 3;
+    const priorityScore = sevScore + countScore + durationScore + confirmScore;
+    let priorityLabel = 'Low';
+    if (priorityScore >= 80) priorityLabel = 'Critical';
+    else if (priorityScore >= 50) priorityLabel = 'High';
+    else if (priorityScore >= 25) priorityLabel = 'Medium';
+    groups.push({
+      id: groupId,
+      category: first.category,
+      zone: first.zone,
+      reports: list,
+      reportCount,
+      severity: maxSeverity,
+      confirmations,
+      durationDays,
+      priorityScore, priorityLabel,
+      status: statuses[groupId] || 'Reported',
+      representative: list[list.length - 1].description
+    });
+  }
+  return groups;
+}
+
+
+/* ============================= UI / ROUTER ============================= */
+const app = document.getElementById('app');
+
+function escapeHTML(value) {
+  return String(value ?? '').replace(/[&<>'"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));
+}
+
+function toast(message) {
+  const el = document.getElementById('toast');
+  el.textContent = message;
+  el.classList.add('show');
+  clearTimeout(window.__toastTimer);
+  window.__toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+}
+
+function priorityClass(label) {
+  const x = label.toLowerCase();
+  if (x === 'critical' || x === 'high') return 'badge-sev-high';
+  if (x === 'medium') return 'badge-sev-medium';
+  return 'badge-sev-low';
+}
+
+function categoryLabel(cat) {
+  return (CATEGORIES[cat] || CATEGORIES.other).label;
+}
+
+function renderShell(content) {
+  app.innerHTML = content;
+  const hash = location.hash || '#/';
+  const route = hash.split('?')[0].replace('#','') || '/';
+  document.querySelectorAll('nav.links a').forEach(a => {
+    a.classList.toggle('active', a.dataset.route === route || (route === '/' && a.dataset.route === '/'));
+  });
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function hero(title, text, buttons='') {
+  return `<section class="section" style="padding-bottom:24px">
+    <div class="container">
+      <div class="card" style="background:linear-gradient(135deg,var(--sea-deep),var(--sea));color:white;overflow:hidden;position:relative;padding:34px">
+        <div style="position:relative;z-index:1;max-width:720px">
+          <div class="pill" style="background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.18)">${icon('pin', 14)} Built for Karachi</div>
+          <h1 style="font-size:clamp(30px,5vw,52px);margin:14px 0 10px">${title}</h1>
+          <p style="font-size:17px;line-height:1.7;color:rgba(255,255,255,.82);margin:0 0 20px">${text}</p>
+          ${buttons}
+        </div>
+      </div>
+    </div>
+  </section>`;
+}
+
+function renderHome() {
+  const groups = computeGroups();
+  const high = groups.filter(g => ['High','Critical'].includes(g.priorityLabel)).length;
+  const resolved = groups.filter(g => g.status === 'Resolved').length;
+  const reports = AppStorage.getReports().length;
+  return hero('See it. Report it. Fix Karachi.', 'Karachi Fix turns everyday civic problems into visible, grouped and prioritised community issues — so recurring problems are easier to understand and act on.',
+    `<a class="btn btn-primary" href="#/report">${icon('pin')} Report an Issue</a>
+     <a class="btn btn-outline" style="color:#fff;border-color:rgba(255,255,255,.45);margin-left:8px" href="#/map">${icon('map')} Explore Karachi</a>`)
+  + `<section class="section" style="padding-top:10px"><div class="container">
+      <div class="stats-4">
+        ${statCard('Reports',reports,'megaphone')}${statCard('High Priority',high,'alertCircle')}${statCard('Recurring Issues',groups.filter(g=>g.reportCount>1).length,'repeat')}${statCard('Resolved',resolved,'check')}
+      </div>
+      <div class="grid-2" style="margin-top:18px">
+        <div class="card"><h2>How it works</h2><div style="display:grid;gap:14px;margin-top:15px">
+          ${step('1','camera','Report','Describe the issue, choose a location and optionally add a photo.')}
+          ${step('2','sparkles','Classify','The prototype classifier suggests a category and severity from your description.')}
+          ${step('3','layers','Group','Similar reports in the same area are grouped into one recurring issue.')}
+          ${step('4','chart','Prioritise','Report count, severity, duration and confirmations contribute to a demo priority score.')}
+        </div></div>
+        <div class="card"><h2>Live demo hotspots</h2><p class="muted">Demo data is included for the hackathon presentation.</p>${groups.sort((a,b)=>b.priorityScore-a.priorityScore).slice(0,5).map(groupRow).join('')}</div>
+      </div>
+    </div></section>`;
+}
+
+function statCard(label, value, iconName) {
+  return `<div class="card">${iconTile(iconName)}<div class="stat-num" style="margin-top:14px">${value}</div><div class="muted" style="margin-top:6px">${label}</div></div>`;
+}
+function step(n, iconName, title, text) {
+  return `<div style="display:flex;gap:12px;align-items:flex-start">${iconTile(iconName, {sm:true})}<div><b>${n}. ${title}</b><div class="muted" style="font-size:13px;line-height:1.5;margin-top:3px">${text}</div></div></div>`;
+}
+function groupRow(g) {
+  return `<div style="padding:12px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;align-items:center">
+    <div style="display:flex;gap:12px;align-items:center">${iconTile((CATEGORIES[g.category]||CATEGORIES.other).icon, {teal:true, sm:true})}<div><b>${categoryLabel(g.category)}</b><div class="muted" style="font-size:12px">${zoneById(g.zone)?.label || g.zone} · ${g.reportCount} report${g.reportCount===1?'':'s'}</div></div></div>
+    <span class="pill ${priorityClass(g.priorityLabel)}">${g.priorityLabel}</span>
+  </div>`;
+}
+
+function renderReport() {
+  return hero('Report a Karachi issue', 'Tell us what you see. Karachi Fix will suggest a category and severity before you submit.', '') +
+  `<section class="section" style="padding-top:10px"><div class="container"><div class="card">
+    <form id="reportForm">
+      <div class="grid-2">
+        <div><label class="field-label">Problem description *</label><textarea id="description" required placeholder="Example: The streetlight has been off for three days and the road is very dark at night."></textarea></div>
+        <div><label class="field-label">Area / Zone *</label><select id="zone" required>${ZONES.map(z=>`<option value="${z.id}">${z.label}</option>`).join('')}</select>
+          <div style="margin-top:14px"><label class="field-label">Category</label><select id="category"><option value="auto">Auto-detect from description</option>${Object.entries(CATEGORIES).map(([k,v])=>`<option value="${k}">${v.label}</option>`).join('')}</select></div>
+          <div style="margin-top:14px"><label class="field-label">Severity</label><select id="severity"><option value="auto">Auto-detect</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></div>
+        </div>
+      </div>
+      <div style="margin-top:16px"><label class="field-label">Photo (optional)</label><label class="upload-box" for="photo" style="display:block">${icon('camera', 28)}<div><b>Choose a photo</b></div><div class="muted" style="font-size:12px">Stored locally in this prototype.</div><input id="photo" type="file" accept="image/*" style="display:none"></label><div id="photoPreview"></div></div>
+      <div id="aiPreview" class="card" style="margin-top:16px;background:var(--sand);display:none"></div>
+      <button class="btn btn-primary" type="submit" style="margin-top:18px">${icon('send')} Submit Report</button>
+    </form>
+  </div></div></section>`;
+}
+
+function bindReport() {
+  const desc = document.getElementById('description');
+  const category = document.getElementById('category');
+  const severity = document.getElementById('severity');
+  const ai = document.getElementById('aiPreview');
+  const photo = document.getElementById('photo');
+  let imageData = null;
+  function preview() {
+    const result = classifyText(desc.value);
+    if (!desc.value.trim()) { ai.style.display='none'; return; }
+    ai.style.display='block';
+    ai.innerHTML = `<div class="title-row"><b>${icon('sparkles')} Prototype AI suggestion</b></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:9px"><span class="pill" style="background:var(--sand-card)">${catIcon(result.category, 15)} ${categoryLabel(result.category)}</span><span class="pill ${priorityClass(result.severity==='high'?'High':result.severity==='medium'?'Medium':'Low')}">${SEVERITY_META[result.severity].label} severity</span><span class="muted" style="font-size:12px;align-self:center">Confidence ${Math.round(result.confidence*100)}%</span></div>`;
+  }
+  desc.addEventListener('input', preview);
+  category.addEventListener('change', preview);
+  severity.addEventListener('change', preview);
+  photo.addEventListener('change', async () => {
+    const file = photo.files?.[0]; if (!file) return;
+    try { imageData = await resizeImageFile(file); document.getElementById('photoPreview').innerHTML=`<img class="thumb" src="${imageData}" alt="Uploaded issue">`; } catch { toast('Could not read that image.'); }
+  });
+  document.getElementById('reportForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const text = desc.value.trim();
+    const detected = classifyText(text);
+    const cat = category.value === 'auto' ? detected.category : category.value;
+    const sev = severity.value === 'auto' ? detected.severity : severity.value;
+    const report = { id:'r_'+Date.now(), description:text, zone:document.getElementById('zone').value, category:cat, severity:sev, confidence:detected.confidence, image:imageData, isConfirmation:false, timestamp:Date.now() };
+    AppStorage.addReport(report);
+    toast('Issue reported successfully!');
+    setTimeout(()=>location.hash='#/map',350);
+  });
+}
+
+function renderMap() {
+  const groups = computeGroups();
+  const byZone = new Map(groups.map(g=>[g.zone,g]));
+  const pins = ZONES.map(z=>{
+    const g = byZone.get(z.id);
+    if (!g) return `<circle cx="${z.x}" cy="${z.y}" r="7" fill="#8AA9A1" opacity=".45"/><text x="${z.x+10}" y="${z.y+4}" font-size="10" fill="currentColor">${z.label}</text>`;
+    const color = SEVERITY_META[g.severity].color;
+    return `<g class="map-pin" data-group="${escapeHTML(g.id)}"><circle cx="${z.x}" cy="${z.y}" r="${Math.min(18,7+g.reportCount)}" fill="${color}" opacity=".9" stroke="#fff" stroke-width="2"/><text x="${z.x+12}" y="${z.y+4}" font-size="10" fill="currentColor">${z.label}</text></g>`;
+  }).join('');
+  return hero('Karachi issue map', 'Recurring issues are grouped by category and area. Click a hotspot to see its priority and confirm the issue.', '')+
+  `<section class="section" style="padding-top:10px"><div class="container"><div class="map-wrap"><svg id="karachiMap" viewBox="0 0 470 500" width="100%" style="display:block;min-height:460px;color:var(--ink)">
+    <path d="M65 90 C120 35 220 55 295 78 C370 102 410 160 397 235 C390 285 424 332 405 400 C385 455 305 472 235 452 C175 435 120 450 75 397 C35 350 52 287 45 230 C39 170 35 125 65 90Z" fill="rgba(31,138,138,.12)" stroke="var(--sea)" stroke-width="2"/>
+    <path d="M72 366 C145 338 215 350 300 327 C355 312 389 325 414 352" fill="none" stroke="var(--sea-bright)" stroke-width="3" opacity=".35"/>
+    ${pins}
+  </svg><div style="padding:0 18px 18px;display:flex;gap:16px;flex-wrap:wrap;font-size:12px"><span><i class="legend-dot" style="background:#C64534"></i>High/Critical</span><span><i class="legend-dot" style="background:#D99A34"></i>Medium</span><span><i class="legend-dot" style="background:#3C8D6E"></i>Low</span></div></div>
+  <div id="mapDetails" style="margin-top:16px"></div></div></section>`;
+}
+
+function bindMap() {
+  document.querySelectorAll('.map-pin').forEach(pin=>pin.addEventListener('click',()=>showGroup(pin.dataset.group)));
+}
+function showGroup(id) {
+  const g = computeGroups().find(x=>x.id===id); if (!g) return;
+  const details = document.getElementById('mapDetails');
+  if (!details) return;
+  details.innerHTML = `<div class="card"><div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start"><div style="display:flex;gap:12px;align-items:center">${iconTile(CATEGORIES[g.category].icon)}<div><h2 style="margin:0">${categoryLabel(g.category)}</h2><div class="muted" style="display:flex;align-items:center;gap:5px;margin-top:2px">${icon('pin', 14)} ${zoneById(g.zone)?.label || g.zone}</div></div></div><span class="pill ${priorityClass(g.priorityLabel)}">${g.priorityLabel} · ${g.priorityScore}</span></div><p>${escapeHTML(g.reports[g.reports.length-1].description)}</p><div class="status-track">${STATUS_FLOW.map((s,i)=>`<span class="status-step ${STATUS_FLOW.indexOf(g.status)>=i?'done':''} ${g.status===s?'current':''}">${s}</span>`).join('')}</div><div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="pill" style="background:var(--sand)">${icon('users', 14)} ${g.reportCount} reports</span><span class="pill" style="background:var(--sand)">${icon('calendar', 14)} ${g.durationDays} days</span><button class="btn btn-primary btn-sm" id="confirmBtn">I’m also experiencing this</button></div></div>`;
+  document.getElementById('confirmBtn')?.addEventListener('click',()=>confirmGroup(g.id));
+}
+function confirmGroup(groupId) {
+  const g=computeGroups().find(x=>x.id===groupId); if(!g) return;
+  AppStorage.addReport({id:'c_'+Date.now(),description:'Community confirmation of the same issue.',zone:g.zone,category:g.category,severity:g.severity,confidence:1,image:null,isConfirmation:true,timestamp:Date.now()});
+  toast('Community confirmation added — priority updated.');
+  location.hash='#/map';
+}
+
+function renderDashboard() {
+  const groups=computeGroups();
+  const reports=AppStorage.getReports();
+  const counts={}; Object.keys(CATEGORIES).forEach(k=>counts[k]=reports.filter(r=>r.category===k).length);
+  const top=Object.entries(counts).sort((a,b)=>b[1]-a[1])[0];
+  return hero('Karachi Fix dashboard','A quick view of recurring community issues. All numbers below are prototype/demo data.', '')+
+  `<section class="section" style="padding-top:10px"><div class="container"><div class="stats-4">${statCard('Total reports',reports.length,'megaphone')}${statCard('Recurring groups',groups.filter(g=>g.reportCount>1).length,'repeat')}${statCard('High/Critical',groups.filter(g=>['High','Critical'].includes(g.priorityLabel)).length,'alertCircle')}${statCard('Resolved groups',groups.filter(g=>g.status==='Resolved').length,'check')}</div>
+  <div class="grid-2" style="margin-top:18px"><div class="card"><h2>Issues by category</h2><canvas id="categoryChart" height="230"></canvas></div><div class="card"><h2>Priority hotspots</h2>${groups.sort((a,b)=>b.priorityScore-a.priorityScore).map(groupRow).join('')}</div></div>
+  <div class="card" style="margin-top:18px"><h2>Most reported category</h2>${top && top[1] ? `<div style="display:flex;align-items:center;gap:14px;margin-top:6px">${iconTile(CATEGORIES[top[0]].icon)}<p style="font-size:22px;margin:0"><b>${categoryLabel(top[0])}</b> — ${top[1]} report${top[1]===1?'':'s'}</p></div>` : '<p class="muted">No data yet</p>'}</div></div></section>`;
+}
+function bindDashboard() {
+  const reports=AppStorage.getReports();
+  const data=Object.keys(CATEGORIES).map(k=>reports.filter(r=>r.category===k).length);
+  new Chart(document.getElementById('categoryChart'),{type:'bar',data:{labels:Object.keys(CATEGORIES).map(categoryLabel),datasets:[{label:'Reports',data,backgroundColor:'#1F8A8A',borderRadius:6}]},options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{precision:0}}}}});
+}
+
+function renderAdmin() {
+  const groups=computeGroups();
+  return hero('Admin control room','Verify recurring issues and move them through the demo workflow. This is a hackathon prototype, not an official civic reporting channel.', '')+
+  `<section class="section" style="padding-top:10px"><div class="container"><div class="card"><div class="table-scroll"><table><thead><tr><th>Issue</th><th>Area</th><th>Reports</th><th>Priority</th><th>Status</th><th>Action</th></tr></thead><tbody>${groups.sort((a,b)=>b.priorityScore-a.priorityScore).map(g=>`<tr><td><span style="display:inline-flex;align-items:center;gap:8px">${catIcon(g.category, 17)} <b>${categoryLabel(g.category)}</b></span></td><td>${zoneById(g.zone)?.label||g.zone}</td><td>${g.reportCount}</td><td><span class="pill ${priorityClass(g.priorityLabel)}">${g.priorityLabel}</span></td><td><span class="status-step ${g.status==='Resolved'?'done':'current'}">${g.status}</span></td><td><select class="statusSelect" data-group="${escapeHTML(g.id)}">${STATUS_FLOW.map(s=>`<option ${s===g.status?'selected':''}>${s}</option>`).join('')}</select></td></tr>`).join('')}</tbody></table></div><div style="margin-top:16px"><button class="btn btn-ghost" id="resetDemo">${icon('reset')} Reset demo data</button></div></div></div></section>`;
+}
+function bindAdmin() {
+  document.querySelectorAll('.statusSelect').forEach(sel=>sel.addEventListener('change',()=>{AppStorage.setStatus(sel.dataset.group,sel.value);toast('Status updated.');render();}));
+  document.getElementById('resetDemo')?.addEventListener('click',()=>{if(confirm('Reset all local reports to the original demo data?')){AppStorage.resetAll();toast('Demo data reset.');render();}});
+}
+
+function renderNotFound(){renderShell(`<section class="section"><div class="container"><div class="card"><h1>Page not found</h1><a class="btn btn-primary" href="#/">Go home</a></div></div></section>`);}
+
+function render(){
+  AppStorage.seedIfEmpty();
+  const route=(location.hash||'#/').split('?')[0].replace('#','')||'/';
+  if(route==='/') renderShell(renderHome());
+  else if(route==='/report'){renderShell(renderReport());bindReport();}
+  else if(route==='/map'){renderShell(renderMap());bindMap();}
+  else if(route==='/dashboard'){renderShell(renderDashboard());bindDashboard();}
+  else if(route==='/admin'){renderShell(renderAdmin());bindAdmin();}
+  else renderNotFound();
+}
+
+window.addEventListener('hashchange',render);
+window.addEventListener('DOMContentLoaded',render);
+
+</script>
+<!-- ===== CHATBOT WIDGET: paste this whole block just before </body> ===== -->
+
+<!-- PHASE 2: HTML -->
+<button id="chat-toggle" aria-label="Open chat">💬</button>
+
+<div id="chat-window" class="hidden">
+  <div id="chat-header">
+    <span>Chat with me</span>
+    <button id="chat-close" aria-label="Close chat">✕</button>
+  </div>
+
+  <div id="chat-messages"></div>
+
+  <div id="chat-input-area">
+    <input id="chat-input" type="text" placeholder="Type a message..." autocomplete="off" />
+    <button id="chat-send">Send</button>
+  </div>
+</div>
+
+<!-- PHASE 2: CSS -->
+<style>
+  #chat-toggle {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    width: 56px;
+    height: 56px;
+    border: none;
+    border-radius: 50%;
+    background: #2563eb;
+    color: #fff;
+    font-size: 26px;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    z-index: 9999;
+  }
+
+  #chat-window {
+    position: fixed;
+    bottom: 90px;
+    right: 20px;
+    width: 320px;
+    max-width: calc(100vw - 40px);
+    height: 420px;
+    max-height: calc(100vh - 120px);
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    z-index: 9999;
+    font-family: Arial, sans-serif;
+  }
+
+  #chat-window.hidden {
+    display: none;
+  }
+
+  #chat-header {
+    background: #2563eb;
+    color: #fff;
+    padding: 12px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: bold;
+  }
+
+  #chat-close {
+    background: none;
+    border: none;
+    color: #fff;
+    font-size: 18px;
+    cursor: pointer;
+  }
+
+  #chat-messages {
+    flex: 1;
+    padding: 12px;
+    overflow-y: auto;
+    background: #f3f4f6;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .msg {
+    max-width: 80%;
+    padding: 8px 12px;
+    border-radius: 12px;
+    font-size: 14px;
+    line-height: 1.4;
+    word-wrap: break-word;
+  }
+
+  .msg.user {
+    align-self: flex-end;
+    background: #2563eb;
+    color: #fff;
+  }
+
+  .msg.bot {
+    align-self: flex-start;
+    background: #fff;
+    color: #111;
+    border: 1px solid #e5e7eb;
+  }
+
+  #chat-input-area {
+    display: flex;
+    gap: 6px;
+    padding: 10px;
+    border-top: 1px solid #e5e7eb;
+    background: #fff;
+  }
+
+  #chat-input {
+    flex: 1;
+    padding: 8px 10px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    font-size: 14px;
+  }
+
+  #chat-send {
+    padding: 8px 14px;
+    border: none;
+    border-radius: 8px;
+    background: #2563eb;
+    color: #fff;
+    cursor: pointer;
+  }
+</style>
+
+<!-- PHASE 3: JavaScript -->
+<script>
+  const chatToggle   = document.getElementById("chat-toggle");
+  const chatWindow   = document.getElementById("chat-window");
+  const chatClose    = document.getElementById("chat-close");
+  const chatMessages = document.getElementById("chat-messages");
+  const chatInput    = document.getElementById("chat-input");
+  const chatSend     = document.getElementById("chat-send");
+
+  // Open / close the window
+  chatToggle.addEventListener("click", function () {
+    chatWindow.classList.toggle("hidden");
+    if (!chatWindow.classList.contains("hidden")) {
+      chatInput.focus();
+    }
+  });
+
+  chatClose.addEventListener("click", function () {
+    chatWindow.classList.add("hidden");
+  });
+
+  // Add a message bubble. sender is "user" or "bot"
+  function addMessage(text, sender) {
+    const bubble = document.createElement("div");
+    bubble.className = "msg " + sender;
+    bubble.textContent = text; // textContent is safe (no HTML injection)
+    chatMessages.appendChild(bubble);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+  }
+
+  // Send the message
+  // Put your Worker URL here (from Cloudflare, ends in .workers.dev)
+const WORKER_URL = "https://chatbot-api.ashigull487.workers.dev/";
+
+// This REPLACES your old sendMessage function.
+// Remembers the last messages of the conversation
+let chatHistory = [];
+
+// This REPLACES your current sendMessage function.
+async function sendMessage() {
+  const text = chatInput.value.trim();
+  if (text === "") return;
+
+  addMessage(text, "user");
+  chatInput.value = "";
+
+  // Temporary "typing" bubble
+  addMessage("Typing...", "bot");
+  const typingBubble = chatMessages.lastChild;
+
+  try {
+    const response = await fetch(WORKER_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message: text, history: chatHistory }),
+    });
+
+    const data = await response.json();
+    typingBubble.textContent = data.reply;
+
+    // Save this exchange, but only if the request succeeded
+    if (response.ok) {
+      chatHistory.push({ role: "user", text: text });
+      chatHistory.push({ role: "model", text: data.reply });
+      chatHistory = chatHistory.slice(-10);
+    }
+  } catch (error) {
+    typingBubble.textContent = "Sorry, I can't connect right now.";
+  }
+
+  chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+
+
+  chatSend.addEventListener("click", sendMessage);
+
+  chatInput.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") {
+      sendMessage();
+    }
+  });
+
+  // Greeting when the page loads
+  addMessage("Hi! How can I help you today?", "bot");
+</script>
+
+<!-- ===== END OF CHATBOT WIDGET ===== -->
+</body>
+</html>
